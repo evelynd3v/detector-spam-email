@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detector de spam</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef3f1; color: #142c28; font: 1rem/1.5 system-ui, sans-serif; }
+  main { width: min(680px, calc(100% - 2rem)); margin: clamp(2rem, 9vh, 6rem) auto; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.055em; line-height: 1.05; margin: 0; }
+  form { background: white; border: 1px solid #c8d8d2; border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); }
+  label, input, textarea { display: block; width: 100%; }
+  label { font-weight: 650; margin-bottom: .4rem; }
+  input, textarea { font: inherit; padding: .7rem; margin-bottom: 1rem; border: 1px solid #849b93; border-radius: .5rem; }
+  textarea { resize: vertical; }
+  button { font: inherit; font-weight: 650; border: 0; border-radius: .5rem; padding: .65rem 1rem; color: white; background: #185748; cursor: pointer; }
+  button:hover { background: #103f34; }
+  output { display: block; margin-top: 1rem; font-weight: 650; }
+  output:empty { display: none; }
+  small { display: block; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Detector de spam</h1>
+  <p>Analise o assunto e o texto de um e-mail no seu navegador.</p>
+  <form>
+    <label for="assunto">Assunto (opcional)</label>
+    <input id="assunto" maxlength="300">
+    <label for="mensagem">Mensagem</label>
+    <textarea id="mensagem" rows="7" maxlength="12000" required></textarea>
+    <button type="submit">Analisar e-mail</button>
+    <output aria-live="polite" for="assunto mensagem"></output>
+  </form>
+  <small>Modelo demonstrativo treinado com exemplos fictícios em português.</small>
+</main>
+<script type="module">
+  import { treinar } from "./modelo.mjs";
+  import { exemplos } from "./exemplos.mjs";
+  const classificar = treinar(exemplos);
+  const rotulos = { spam: "Provável spam", legitimo: "Provavelmente legítimo", inconclusivo: "Resultado inconclusivo" };
+  const assunto = document.querySelector("#assunto");
+  const mensagem = document.querySelector("#mensagem");
+  const resultado = document.querySelector("output");
+  document.querySelector("form").addEventListener("submit", evento => {
+    evento.preventDefault();
+    if (!mensagem.value.trim()) {
+      resultado.textContent = "Digite o texto da mensagem.";
+      mensagem.focus();
+      return;
+    }
+    const { classe, pontuacao } = classificar([assunto.value, mensagem.value].join(" "));
+    resultado.textContent = pontuacao === null ? rotulos[classe] :
+      rotulos[classe] + " · Pontuação de spam " + Math.round(pontuacao * 100) + "/100";
+  });
+</script>
+</body>
+</html>
